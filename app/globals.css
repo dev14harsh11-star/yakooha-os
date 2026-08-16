@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── YAKOOHA OS base layer ──────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  @apply bg-paper text-ink;
+}
+
+::selection {
+  background: #2440b3;
+  color: #f6f5f1;
+}
+
+*:focus-visible {
+  outline: 2px solid #2440b3;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Numerals in finance and metadata always align */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial micro-label: mono, uppercase, tracked out */
+.eyebrow {
+  @apply font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3;
+}
+
+/* Hairline dividers everywhere */
+.hairline {
+  @apply border-line;
+}
+
+/* Quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cfccc2 transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #cfccc2;
+  border-radius: 3px;
+}
+
+/* Motion: fast, calm, precise — and off when the user asks */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fade-up 180ms ease-out both;
+}
+
+@keyframes shimmer {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.skeleton {
+  @apply rounded bg-line;
+  animation: shimmer 900ms ease-in-out infinite alternate;
+}

@@ -1,0 +1,505 @@
+// YAKOOHA OS — normalized PostgreSQL schema
+// Decisions documented in docs/ARCHITECTURE.md:
+//  - Tags are a String[] on Task (simplest thing that works; a Tag model
+//    can be introduced later without data loss).
+//  - Personal workspaces are modeled as per-user private data (PersonalNote
+//    plus user-scoped queries) rather than a generic Workspace table for v0.1.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ── Enums ────────────────────────────────────────────────────────────
+
+enum Role {
+  CEO
+  COFOUNDER
+  ADMIN
+  EMPLOYEE
+}
+
+enum ClientStatus {
+  LEAD
+  ACTIVE
+  PAUSED
+  CHURNED
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  AT_RISK
+  COMPLETED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  WAITING
+  REVIEW
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MeetingType {
+  CLIENT
+  INTERNAL
+  SALES
+  STRATEGY
+  REVIEW
+  OTHER
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  UPI
+  CARD
+  CASH
+  OTHER
+}
+
+enum ExpenseCategory {
+  SOFTWARE
+  ADVERTISING
+  TRAVEL
+  OFFICE
+  CONTRACTORS
+  EQUIPMENT
+  MARKETING
+  OTHER
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  TASK_COMPLETED
+  TASK_OVERDUE
+  REMINDER
+  PAYMENT_DUE
+  PAYMENT_OVERDUE
+  PAYMENT_RECEIVED
+  MEETING_UPCOMING
+  PROJECT_STATUS
+  SYSTEM
+}
+
+enum Channel {
+  IN_APP
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+// ── Core models ──────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EMPLOYEE)
+  title        String?
+  phone        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  clientsOwned      Client[]            @relation("ClientOwner")
+  projectsOwned     Project[]           @relation("ProjectOwner")
+  projectMembers    ProjectMember[]
+  tasksAssigned     Task[]              @relation("TaskAssignee")
+  tasksCreated      Task[]              @relation("TaskCreator")
+  taskComments      TaskComment[]
+  taskReminders     TaskReminder[]
+  meetingsCreated   Meeting[]           @relation("MeetingCreator")
+  meetingAttendance MeetingParticipant[]
+  minutesWritten    MeetingMinute[]
+  actionItemsOwned  MeetingActionItem[] @relation("ActionItemOwner")
+  paymentsRecorded  Payment[]
+  expensesPaid      Expense[]
+  notifications     Notification[]
+  deliveriesSent    NotificationDelivery[]
+  activities        Activity[]
+  auditLogs         AuditLog[]
+  notes             PersonalNote[]
+  attachments       Attachment[]
+}
+
+model Client {
+  id            String       @id @default(cuid())
+  name          String
+  industry      String?
+  status        ClientStatus @default(ACTIVE)
+  contactName   String?
+  contactEmail  String?
+  contactPhone  String?
+  ownerId       String
+  owner         User         @relation("ClientOwner", fields: [ownerId], references: [id])
+  startDate     DateTime?
+  contractValue Decimal?     @db.Decimal(12, 2)
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  projects    Project[]
+  tasks       Task[]
+  meetings    Meeting[]
+  invoices    Invoice[]
+  expenses    Expense[]
+  activities  Activity[]
+  attachments Attachment[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  ownerId     String
+  owner       User          @relation("ProjectOwner", fields: [ownerId], references: [id])
+  status      ProjectStatus @default(PLANNING)
+  startDate   DateTime?
+  deadline    DateTime?
+  budget      Decimal?      @db.Decimal(12, 2)
+  progress    Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  members    ProjectMember[]
+  tasks      Task[]
+  meetings   Meeting[]
+  expenses   Expense[]
+  invoices   Invoice[]
+  activities Activity[]
+
+  @@index([clientId])
+  @@index([ownerId])
+  @@index([status])
+  @@index([deadline])
+}
+
+model ProjectMember {
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addedAt   DateTime @default(now())
+
+  @@id([projectId, userId])
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
+  assigneeId  String
+  assignee    User         @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creatorId   String
+  creator     User         @relation("TaskCreator", fields: [creatorId], references: [id])
+  clientId    String?
+  client      Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  projectId   String?
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  dueAt       DateTime?
+  completedAt DateTime?
+  tags        String[]     @default([])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  comments    TaskComment[]
+  reminders   TaskReminder[]
+  activities  Activity[]
+  attachments Attachment[]
+  actionItem  MeetingActionItem?
+
+  @@index([assigneeId])
+  @@index([creatorId])
+  @@index([clientId])
+  @@index([projectId])
+  @@index([status])
+  @@index([dueAt])
+}
+
+model TaskComment {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model TaskReminder {
+  id        String    @id @default(cuid())
+  taskId    String
+  task      Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  remindAt  DateTime
+  channels  Channel[]
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([remindAt, sentAt])
+  @@index([userId])
+}
+
+model Meeting {
+  id          String      @id @default(cuid())
+  title       String
+  type        MeetingType @default(INTERNAL)
+  clientId    String?
+  client      Client?     @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  projectId   String?
+  project     Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  startsAt    DateTime
+  endsAt      DateTime?
+  location    String?
+  agenda      String?
+  notes       String?
+  createdById String
+  createdBy   User        @relation("MeetingCreator", fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  participants MeetingParticipant[]
+  minute       MeetingMinute?
+
+  @@index([startsAt])
+  @@index([clientId])
+}
+
+model MeetingParticipant {
+  meetingId String
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([meetingId, userId])
+}
+
+model MeetingMinute {
+  id          String   @id @default(cuid())
+  meetingId   String   @unique
+  meeting     Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  discussion  String?
+  decisions   String?
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  actionItems MeetingActionItem[]
+}
+
+model MeetingActionItem {
+  id          String    @id @default(cuid())
+  minuteId    String
+  minute      MeetingMinute @relation(fields: [minuteId], references: [id], onDelete: Cascade)
+  description String
+  ownerId     String?
+  owner       User?     @relation("ActionItemOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  dueDate     DateTime?
+  taskId      String?   @unique
+  task        Task?     @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  number    String        @unique
+  clientId  String
+  client    Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  issueDate DateTime      @default(now())
+  dueDate   DateTime
+  amount    Decimal       @db.Decimal(12, 2)
+  status    InvoiceStatus @default(DRAFT)
+  notes     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  payments   Payment[]
+  deliveries NotificationDelivery[]
+
+  @@index([clientId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  invoiceId    String
+  invoice      Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount       Decimal       @db.Decimal(12, 2)
+  paidAt       DateTime      @default(now())
+  method       PaymentMethod @default(BANK_TRANSFER)
+  reference    String?
+  recordedById String
+  recordedBy   User          @relation(fields: [recordedById], references: [id])
+  createdAt    DateTime      @default(now())
+
+  @@index([invoiceId])
+  @@index([paidAt])
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  amount      Decimal         @db.Decimal(12, 2)
+  date        DateTime        @default(now())
+  category    ExpenseCategory @default(OTHER)
+  description String
+  paidById    String
+  paidBy      User            @relation(fields: [paidById], references: [id])
+  clientId    String?
+  client      Client?         @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  projectId   String?
+  project     Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  method      PaymentMethod   @default(UPI)
+  notes       String?
+  createdAt   DateTime        @default(now())
+
+  @@index([date])
+  @@index([category])
+  @@index([paidById])
+  @@index([clientId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType @default(SYSTEM)
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  deliveries NotificationDelivery[]
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model NotificationDelivery {
+  id             String         @id @default(cuid())
+  notificationId String?
+  notification   Notification?  @relation(fields: [notificationId], references: [id], onDelete: SetNull)
+  invoiceId      String?
+  invoice        Invoice?       @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  channel        Channel
+  to             String
+  provider       String
+  status         DeliveryStatus @default(PENDING)
+  error          String?
+  message        String?
+  sentById       String?
+  sentBy         User?          @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+
+  @@index([invoiceId])
+  @@index([createdAt])
+}
+
+model Activity {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id])
+  action     String
+  summary    String
+  entityType String
+  entityId   String
+  clientId   String?
+  client     Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId  String?
+  project    Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskId     String?
+  task       Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([clientId])
+  @@index([actorId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model PersonalNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  fileName     String
+  url          String
+  taskId       String?
+  task         Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  clientId     String?
+  client       Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+}
