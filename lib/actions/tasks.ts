@@ -246,3 +246,37 @@ export async function addReminder(_prev: ActionState, formData: FormData): Promi
   revalidateApp();
   return { ok: true, message: `Reminder set for ${fmtDateTime(remindAt)}` };
 }
+
+/** Board quick-add (Trello-style): a title-only card straight into a column. */
+export async function quickAddTask(status: string, title: string): Promise<ActionState> {
+  const user = await requireUser();
+  const clean = title.trim();
+  if (clean.length < 2) return { ok: false, error: "Give the card a short title." };
+  if (clean.length > 200) return { ok: false, error: "Keep the title under 200 characters." };
+  const column = taskStatusSchema.safeParse(status);
+  if (!column.success || column.data === "CANCELLED") {
+    return { ok: false, error: "Unknown column." };
+  }
+
+  const task = await prisma.task.create({
+    data: {
+      title: clean,
+      status: column.data,
+      priority: "MEDIUM",
+      assigneeId: user.id,
+      creatorId: user.id,
+      completedAt: column.data === "COMPLETED" ? new Date() : null,
+    },
+  });
+
+  await logActivity(prisma, {
+    actorId: user.id,
+    action: "task.created",
+    summary: `${user.name} added “${task.title}” to ${STATUS_LABEL[task.status] ?? task.status}`,
+    entityType: "Task",
+    entityId: task.id,
+  });
+
+  revalidateApp();
+  return { ok: true, message: "Card added." };
+}

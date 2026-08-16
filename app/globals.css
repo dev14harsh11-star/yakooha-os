@@ -5,7 +5,7 @@
 /* ── YAKOOHA OS base layer ──────────────────────────────────────────── */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
@@ -14,16 +14,21 @@ html {
 }
 
 body {
-  @apply bg-paper text-ink;
+  @apply text-ink;
+  background:
+    radial-gradient(1200px 800px at 85% 110%, rgba(216, 27, 96, 0.55), transparent 60%),
+    radial-gradient(1000px 700px at -10% -20%, rgba(30, 30, 80, 0.9), transparent 60%),
+    linear-gradient(140deg, #171233 0%, #3b1d7a 38%, #7b2fa8 68%, #b12468 100%);
+  background-attachment: fixed;
 }
 
 ::selection {
-  background: #2440b3;
-  color: #f6f5f1;
+  background: rgba(87, 157, 255, 0.4);
+  color: #f7f8f9;
 }
 
 *:focus-visible {
-  outline: 2px solid #2440b3;
+  outline: 2px solid #579dff;
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -94,3 +99,16 @@ body {
   @apply rounded bg-line;
   animation: shimmer 900ms ease-in-out infinite alternate;
 }
+
+/* Frosted dark panel — the Trello-style surface everything sits on */
+.glass {
+  @apply rounded-lg border border-line bg-paper/80 backdrop-blur-xl;
+}
+
+/* Thin scrollbars inside board columns */
+.board-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #48545e transparent;
+}
+.board-scroll::-webkit-scrollbar { width: 8px; }
+.board-scroll::-webkit-scrollbar-thumb { background: #48545e; border-radius: 8px; }

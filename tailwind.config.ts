@@ -2,29 +2,29 @@ import type { Config } from "tailwindcss";
 
 /**
  * YAKOOHA OS design tokens.
- * Editorial engineering-studio palette: near-black ink on warm paper,
- * hairline borders, one restrained ultramarine accent. The UI must still
- * read as premium in pure grayscale — color is reserved for status.
+ * Trello-inspired dark theme: near-black glass panels floating on a vivid
+ * indigo→magenta gradient, rounded geometry, one bright blue accent.
+ * All colors flow from these tokens — retheme here, not in components.
  */
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        paper: "#F6F5F1",
-        surface: "#FFFFFF",
-        ink: { DEFAULT: "#1A1915", 2: "#57544C", 3: "#8B877C" },
-        line: { DEFAULT: "#E6E4DC", strong: "#CFCCC2" },
-        accent: { DEFAULT: "#2440B3", soft: "#EDF0FB" },
-        ok: { DEFAULT: "#1E6E4A", soft: "#E9F2ED" },
-        warn: { DEFAULT: "#8A5B00", soft: "#F7EFDC" },
-        danger: { DEFAULT: "#B3261E", soft: "#F8ECEA" },
+        paper: "#1D2125",
+        surface: "#282E33",
+        ink: { DEFAULT: "#F7F8F9", 2: "#B6C2CF", 3: "#8C9BAB" },
+        line: { DEFAULT: "#323A41", strong: "#48545E" },
+        accent: { DEFAULT: "#579DFF", soft: "#1C2B41" },
+        ok: { DEFAULT: "#4BCE97", soft: "#16342A" },
+        warn: { DEFAULT: "#F5CD47", soft: "#39311A" },
+        danger: { DEFAULT: "#F87168", soft: "#3E2523" },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
-      borderRadius: { DEFAULT: "3px", md: "4px", lg: "6px" },
+      borderRadius: { DEFAULT: "8px", md: "10px", lg: "14px", xl: "18px" },
       transitionDuration: { DEFAULT: "150ms" },
       maxWidth: { app: "1440px" },
     },

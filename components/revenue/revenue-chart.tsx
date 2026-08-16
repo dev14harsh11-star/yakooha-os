@@ -34,11 +34,11 @@ export function RevenueChart({
             x2={W}
             y1={y(max * f)}
             y2={y(max * f)}
-            stroke="#E6E4DC"
+            stroke="#323A41"
             strokeWidth={1}
           />
         ))}
-        <line x1={0} x2={W} y1={H - padB} y2={H - padB} stroke="#CFCCC2" strokeWidth={1} />
+        <line x1={0} x2={W} y1={H - padB} y2={H - padB} stroke="#48545E" strokeWidth={1} />
 
         {data.map((d, i) => {
           const cx = i * slot + slot / 2;
@@ -49,7 +49,7 @@ export function RevenueChart({
                 y={y(d.revenue)}
                 width={barW}
                 height={H - padB - y(d.revenue)}
-                fill="#1A1915"
+                fill="#579DFF"
               >
                 <title>{`${monthLabel(d.key)} · revenue ${inr(d.revenue)}`}</title>
               </rect>
@@ -58,7 +58,7 @@ export function RevenueChart({
                 y={y(d.expenses)}
                 width={barW}
                 height={H - padB - y(d.expenses)}
-                fill="#CFCCC2"
+                fill="#48545E"
               >
                 <title>{`${monthLabel(d.key)} · expenses ${inr(d.expenses)}`}</title>
               </rect>
@@ -68,7 +68,7 @@ export function RevenueChart({
                 textAnchor="middle"
                 fontSize={9}
                 fontFamily="var(--font-mono)"
-                fill="#8B877C"
+                fill="#8C9BAB"
                 letterSpacing="0.08em"
               >
                 {monthLabel(d.key).toUpperCase()}
@@ -79,10 +79,10 @@ export function RevenueChart({
       </svg>
       <div className="mt-2 flex gap-5">
         <span className="eyebrow flex items-center gap-1.5">
-          <span className="h-2 w-2 bg-ink" /> Revenue
+          <span className="h-2 w-2 rounded-sm bg-accent" /> Revenue
         </span>
         <span className="eyebrow flex items-center gap-1.5">
-          <span className="h-2 w-2 bg-line-strong" /> Expenses
+          <span className="h-2 w-2 rounded-sm bg-line-strong" /> Expenses
         </span>
       </div>
     </div>

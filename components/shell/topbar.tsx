@@ -36,7 +36,7 @@ export function Topbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b hairline bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b hairline bg-paper/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 w-full max-w-app items-center gap-3 px-4 md:px-8">
           <button
             className="rounded p-1.5 text-ink-2 transition hover:bg-line/60 md:hidden"
