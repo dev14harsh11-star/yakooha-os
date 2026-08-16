@@ -14,7 +14,13 @@ import { cn } from "@/lib/utils";
  * §12.2–12.3: quiet, precise, lightweight. White frosted rail, black type,
  * #2D2AF0 active indicator, profile anchored at the bottom.
  */
-export function Sidebar({ user }: { user: { name: string; title: string | null } }) {
+export function Sidebar({
+  user,
+  unread = 0,
+}: {
+  user: { name: string; title: string | null };
+  unread?: number;
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -33,10 +39,12 @@ export function Sidebar({ user }: { user: { name: string; title: string | null }
     index,
     label,
     active,
+    badge,
   }: {
     index?: string;
     label: string;
     active: boolean;
+    badge?: number;
   }) => (
     <span
       className={cn(
@@ -58,7 +66,16 @@ export function Sidebar({ user }: { user: { name: string; title: string | null }
           {index}
         </span>
       )}
-      {!collapsed && <span className={cn(active && "font-medium")}>{label}</span>}
+      {!collapsed && (
+        <span className={cn("flex flex-1 items-center justify-between", active && "font-medium")}>
+          {label}
+          {badge ? (
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] text-white">
+              {badge > 9 ? "9+" : badge}
+            </span>
+          ) : null}
+        </span>
+      )}
     </span>
   );
 
@@ -90,7 +107,12 @@ export function Sidebar({ user }: { user: { name: string; title: string | null }
       <nav className="flex-1 overflow-y-auto px-2 py-1" aria-label="Primary">
         {NAV.slice(0, 8).map((item) => (
           <Link key={item.href} href={item.href} title={item.label} className="group block py-0.5">
-            <Item index={item.index} label={item.label} active={pathname.startsWith(item.href)} />
+            <Item
+              index={item.index}
+              label={item.label}
+              active={pathname.startsWith(item.href)}
+              badge={item.href === "/notifications" ? unread : undefined}
+            />
           </Link>
         ))}
 

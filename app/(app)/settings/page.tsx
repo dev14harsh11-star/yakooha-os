@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { SectionHeader } from "@/components/ui/feedback";
 import { Badge, Avatar } from "@/components/ui/primitives";
 import { ProfileForm, PasswordForm } from "@/components/settings/settings-forms";
+import { ClearDataButton } from "@/components/settings/danger-zone";
 import { activeProviders } from "@/lib/notifications/providers";
 import { fmtDate } from "@/lib/format";
 
@@ -84,6 +85,22 @@ export default async function SettingsPage() {
           ))}
         </div>
         <p className="eyebrow">Fixed three-partner workspace · roles are set in the database.</p>
+      </section>
+
+      <section className="space-y-4">
+        <SectionHeader index="05" title="Danger zone" />
+        {session.role === "CEO" ? (
+          <div className="max-w-lg space-y-3">
+            <p className="text-sm text-ink-2">
+              Remove the demo/seed content and start with an empty workspace. Deletes every
+              client, project, task, meeting, invoice, payment, expense, note, notification
+              and activity record. Partner accounts and passwords are kept.
+            </p>
+            <ClearDataButton />
+          </div>
+        ) : (
+          <p className="text-sm text-ink-3">Only the CEO account can clear workspace data.</p>
+        )}
       </section>
     </div>
   );
