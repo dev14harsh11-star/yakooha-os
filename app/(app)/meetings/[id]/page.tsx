@@ -171,7 +171,7 @@ export default async function MeetingDetailPage({
           <MinutesForm
             meetingId={meeting.id}
             users={users}
-            defaultDiscussion={minute?.discussion}
+            defaultDiscussion={minute?.discussion ?? undefined}
             defaultDecisions={minute?.decisions ?? undefined}
             hasMinutes={Boolean(minute)}
           />
