@@ -65,7 +65,7 @@ export function ProgressControl({ projectId, progress }: { projectId: string; pr
         onMouseUp={() => save(value)}
         onTouchEnd={() => save(value)}
         onKeyUp={(e) => (e.key === "ArrowLeft" || e.key === "ArrowRight") && save(value)}
-        className="h-1 w-40 cursor-pointer appearance-none bg-line accent-[#579DFF]"
+        className="h-1 w-40 cursor-pointer appearance-none bg-line accent-[#2D2AF0]"
       />
       <span className="tabular font-mono text-xs text-ink-2">{value}%</span>
     </div>

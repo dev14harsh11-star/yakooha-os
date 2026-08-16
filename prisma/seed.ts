@@ -54,21 +54,21 @@ async function main() {
     }),
     prisma.user.create({
       data: {
-        name: "Yash Sharma",
+        name: "Yask Maske",
         email: "yash@yakooha.com",
         passwordHash,
         role: "COFOUNDER",
-        title: "Co-founder · Meta Ads & Social",
+        title: "Co-Founder · Meta Ads",
         phone: "+91 98765 10002",
       },
     }),
     prisma.user.create({
       data: {
-        name: "Kunal Verma",
+        name: "Kunal Dalvi",
         email: "kunal@yakooha.com",
         passwordHash,
         role: "COFOUNDER",
-        title: "Co-founder · SEO & Content",
+        title: "Co-Founder · SEO & Content",
         phone: "+91 98765 10003",
       },
     }),
@@ -791,14 +791,14 @@ async function main() {
   /* ── Activity feed ────────────────────────────────────────────────── */
   await prisma.activity.createMany({
     data: [
-      { actorId: yash.id, action: "payment.recorded", summary: "Yash Sharma recorded ₹60,000 against INV-2026-003 (Aarna Wellness)", entityType: "Invoice", entityId: inv3.id, clientId: aarna.id, createdAt: at(-3, "17:40") },
+      { actorId: yash.id, action: "payment.recorded", summary: "Yask Maske recorded ₹60,000 against INV-2026-003 (Aarna Wellness)", entityType: "Invoice", entityId: inv3.id, clientId: aarna.id, createdAt: at(-3, "17:40") },
       { actorId: harsh.id, action: "minutes.saved", summary: "Harsh Pandey saved minutes for “Meridian · delivery review”", entityType: "Meeting", entityId: meridianReview.id, clientId: meridian.id, createdAt: at(-3, "16:00") },
       { actorId: harsh.id, action: "task.created", summary: "Harsh Pandey converted an action item into a task for Meridian Interiors", entityType: "Task", entityId: convertedTask.id, clientId: meridian.id, projectId: meridianSite.id, createdAt: at(-3, "16:02") },
-      { actorId: kunal.id, action: "task.completed", summary: "Kunal Verma completed “August content calendar → 8 briefs”", entityType: "Task", entityId: "seed", clientId: kaveri.id, projectId: kaveriSeo.id, createdAt: at(-8, "16:20") },
-      { actorId: yash.id, action: "expense.logged", summary: "Yash Sharma logged ₹12,500 ad-spend top-up for Aarna Wellness", entityType: "Expense", entityId: "seed", clientId: aarna.id, createdAt: at(-6, "13:00") },
+      { actorId: kunal.id, action: "task.completed", summary: "Kunal Dalvi completed “August content calendar → 8 briefs”", entityType: "Task", entityId: "seed", clientId: kaveri.id, projectId: kaveriSeo.id, createdAt: at(-8, "16:20") },
+      { actorId: yash.id, action: "expense.logged", summary: "Yask Maske logged ₹12,500 ad-spend top-up for Aarna Wellness", entityType: "Expense", entityId: "seed", clientId: aarna.id, createdAt: at(-6, "13:00") },
       { actorId: harsh.id, action: "invoice.created", summary: "Harsh Pandey drafted INV-2026-006 for Aarna Wellness", entityType: "Invoice", entityId: "seed", clientId: aarna.id, createdAt: at(-1, "11:30") },
       { actorId: harsh.id, action: "client.created", summary: "Harsh Pandey added Zylo Fintech as a lead", entityType: "Client", entityId: zylo.id, clientId: zylo.id, createdAt: at(-14, "10:00") },
-      { actorId: yash.id, action: "client.status", summary: "Yash Sharma paused TrueNorth Realty", entityType: "Client", entityId: truenorth.id, clientId: truenorth.id, createdAt: at(-58, "15:45") },
+      { actorId: yash.id, action: "client.status", summary: "Yask Maske paused TrueNorth Realty", entityType: "Client", entityId: truenorth.id, clientId: truenorth.id, createdAt: at(-58, "15:45") },
     ],
   });
 

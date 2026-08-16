@@ -104,7 +104,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/20 px-4 pt-[12vh]"
       onMouseDown={(e) => e.target === e.currentTarget && close()}
       role="presentation"
     >
@@ -112,7 +112,7 @@ export function CommandPalette() {
         role="dialog"
         aria-modal="true"
         aria-label="Search"
-        className="fade-up w-full max-w-xl border border-line-strong bg-surface"
+        className="fade-up glass w-full max-w-xl overflow-hidden"
       >
         <div className="flex items-center gap-2.5 border-b hairline px-4">
           <Search size={15} className="text-ink-3" />

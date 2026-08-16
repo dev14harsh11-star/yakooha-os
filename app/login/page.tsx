@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -9,8 +10,8 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center px-6">
         <div className="w-full max-w-sm fade-up">
           <p className="eyebrow">Internal Operating System</p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-[0.3em]">YAKOOHA</h1>
-          <div className="mt-10 border-t hairline pt-8">
+          <h1 className="mt-3"><Image src="/yakooha-wordmark.png" alt="Yakooha" width={1490} height={336} priority className="h-8 w-auto" /></h1>
+          <div className="glass mt-10 p-6 sm:p-8">
             <LoginForm />
           </div>
         </div>

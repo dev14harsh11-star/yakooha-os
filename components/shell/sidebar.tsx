@@ -1,70 +1,189 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { NAV } from "./nav";
+import { PanelLeftClose, PanelLeftOpen, Search, LogOut, Settings } from "lucide-react";
+import { NAV, SEARCH_ITEM, SECONDARY_NAV } from "./nav";
+import { signOutAction } from "@/lib/actions/account";
+import { Avatar } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
-export function Sidebar() {
+/**
+ * §12.2–12.3: quiet, precise, lightweight. White frosted rail, black type,
+ * #2D2AF0 active indicator, profile anchored at the bottom.
+ */
+export function Sidebar({ user }: { user: { name: string; title: string | null } }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (!profileRef.current?.contains(e.target as Node)) setProfileOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [profileOpen]);
+
+  const Item = ({
+    index,
+    label,
+    active,
+  }: {
+    index?: string;
+    label: string;
+    active: boolean;
+  }) => (
+    <span
+      className={cn(
+        "relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition",
+        collapsed && "justify-center px-0",
+        active ? "bg-accent-soft text-ink" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink",
+      )}
+    >
+      {active && (
+        <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" aria-hidden />
+      )}
+      {index && (
+        <span
+          className={cn(
+            "font-mono text-[11px]",
+            active ? "text-accent" : "text-ink-3 group-hover:text-ink-2",
+          )}
+        >
+          {index}
+        </span>
+      )}
+      {!collapsed && <span className={cn(active && "font-medium")}>{label}</span>}
+    </span>
+  );
 
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r hairline bg-paper/70 backdrop-blur-xl transition-[width] md:flex",
-        collapsed ? "w-14" : "w-56",
+        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-black/[0.08] bg-surface/80 backdrop-blur-xl transition-[width] md:flex",
+        collapsed ? "w-14" : "w-60",
       )}
     >
-      <div className={cn("border-b hairline px-4 py-5", collapsed && "px-0 text-center")}>
-        <Link href="/overview" className="block">
-          <span className="text-sm font-semibold tracking-[0.3em]">
-            {collapsed ? "Y" : "YAKOOHA"}
-          </span>
+      <div className={cn("px-4 pb-4 pt-5", collapsed && "px-0 text-center")}>
+        <Link href="/overview" className="block" title="YAKOOHA OS">
+          {collapsed ? (
+            <span className="text-base font-bold">Y</span>
+          ) : (
+            <Image
+              src="/yakooha-wordmark.png"
+              alt="Yakooha"
+              width={1490}
+              height={336}
+              priority
+              className="h-5 w-auto"
+            />
+          )}
         </Link>
-        {!collapsed && <p className="eyebrow mt-1">Operating System</p>}
+        {!collapsed && <p className="eyebrow mt-1.5">Operating System</p>}
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-3" aria-label="Primary">
-        {NAV.map((item) => {
-          const active = pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              title={item.label}
-              className={cn(
-                "group flex items-center gap-3 px-4 py-2 text-sm transition",
-                collapsed && "justify-center px-0",
-                active ? "text-ink" : "text-ink-2 hover:text-ink",
-              )}
-            >
-              <span
-                className={cn(
-                  "font-mono text-[11px] transition",
-                  active ? "text-accent" : "text-ink-3 group-hover:text-ink-2",
-                )}
-              >
-                {item.index}
+      <nav className="flex-1 overflow-y-auto px-2 py-1" aria-label="Primary">
+        {NAV.slice(0, 8).map((item) => (
+          <Link key={item.href} href={item.href} title={item.label} className="group block py-0.5">
+            <Item index={item.index} label={item.label} active={pathname.startsWith(item.href)} />
+          </Link>
+        ))}
+
+        <button
+          type="button"
+          title="Search (⌘K)"
+          onClick={() => window.dispatchEvent(new CustomEvent("yakooha:palette"))}
+          className="group block w-full py-0.5 text-left"
+        >
+          <span
+            className={cn(
+              "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-ink-2 transition hover:bg-black/[0.04] hover:text-ink",
+              collapsed && "justify-center px-0",
+            )}
+          >
+            <span className="font-mono text-[11px] text-ink-3 group-hover:text-ink-2">
+              {SEARCH_ITEM.index}
+            </span>
+            {!collapsed && (
+              <span className="flex flex-1 items-center justify-between">
+                {SEARCH_ITEM.label}
+                <Search size={13} className="text-ink-3" />
               </span>
-              {!collapsed && (
-                <span className={cn(active && "font-medium")}>{item.label}</span>
-              )}
+            )}
+          </span>
+        </button>
+
+        {NAV.slice(8).map((item) => (
+          <Link key={item.href} href={item.href} title={item.label} className="group block py-0.5">
+            <Item index={item.index} label={item.label} active={pathname.startsWith(item.href)} />
+          </Link>
+        ))}
+
+        {!collapsed && <p className="eyebrow px-3 pb-1 pt-5">Workspace</p>}
+        {!collapsed &&
+          SECONDARY_NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="group block py-0.5">
+              <Item label={item.label} active={pathname.startsWith(item.href)} />
             </Link>
-          );
-        })}
+          ))}
       </nav>
 
-      <button
-        onClick={() => setCollapsed((c) => !c)}
-        className="flex items-center gap-2 border-t hairline px-4 py-3 text-xs text-ink-3 transition hover:text-ink"
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      >
-        {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-        {!collapsed && "Collapse"}
-      </button>
+      {/* §12.16 — user profile anchored at the bottom */}
+      <div ref={profileRef} className="relative border-t border-black/[0.08] p-2">
+        {profileOpen && (
+          <div className="glass absolute bottom-full left-2 right-2 mb-2 overflow-hidden py-1">
+            <Link
+              href="/settings"
+              onClick={() => setProfileOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 text-sm text-ink-2 transition hover:bg-black/[0.04] hover:text-ink"
+            >
+              <Settings size={14} /> Settings
+            </Link>
+            <form action={signOutAction}>
+              <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-danger transition hover:bg-danger-soft">
+                <LogOut size={14} /> Sign out
+              </button>
+            </form>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setProfileOpen((o) => !o)}
+          className={cn(
+            "flex w-full items-center gap-2.5 rounded-md p-2 text-left transition hover:bg-black/[0.04]",
+            collapsed && "justify-center",
+          )}
+          aria-label="Account menu"
+        >
+          <Avatar name={user.name} />
+          {!collapsed && (
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-medium leading-tight">
+                {user.name}
+              </span>
+              <span className="block truncate text-[11px] text-ink-3">
+                {user.title ?? "Partner"}
+              </span>
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className={cn(
+            "mt-1 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-ink-3 transition hover:bg-black/[0.04] hover:text-ink",
+            collapsed && "justify-center px-0",
+          )}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+          {!collapsed && "Collapse"}
+        </button>
+      </div>
     </aside>
   );
 }

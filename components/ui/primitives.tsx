@@ -69,7 +69,7 @@ export function Checkbox({ className, ...props }: React.InputHTMLAttributes<HTML
   return (
     <input
       type="checkbox"
-      className={cn("h-4 w-4 rounded-sm border-line-strong accent-[#579DFF]", className)}
+      className={cn("h-4 w-4 rounded-sm border-line-strong accent-[#2D2AF0]", className)}
       {...props}
     />
   );

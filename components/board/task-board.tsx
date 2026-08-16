@@ -25,7 +25,7 @@ const COLUMNS = TASK_STATUSES.filter((s) => s.value !== "CANCELLED");
 
 const PRIORITY_DOT: Record<string, string> = {
   URGENT: "bg-danger",
-  HIGH: "bg-warn",
+  HIGH: "bg-ink",
   MEDIUM: "bg-accent",
   LOW: "bg-line-strong",
 };
@@ -82,7 +82,7 @@ export function TaskBoard({
               if (id) moveTask(id, col.value);
             }}
             className={cn(
-              "flex max-h-[calc(100dvh-280px)] w-72 shrink-0 flex-col rounded-lg border bg-paper/90 transition",
+              "flex max-h-[calc(100dvh-280px)] w-72 shrink-0 flex-col rounded-lg border bg-white/60 backdrop-blur-md transition",
               isOver ? "border-accent/70 bg-accent-soft/40" : "border-line",
             )}
           >

@@ -9,18 +9,19 @@ import { ToastProvider } from "@/components/ui/toast";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const unread = await prisma.notification.count({
-    where: { userId: user.id, readAt: null },
-  });
+  const [unread, me] = await Promise.all([
+    prisma.notification.count({ where: { userId: user.id, readAt: null } }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { title: true } }),
+  ]);
 
   return (
     <ToastProvider>
       <div className="flex min-h-dvh">
-        <Sidebar />
+        <Sidebar user={{ name: user.name, title: me?.title ?? null }} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar user={{ name: user.name, role: user.role }} unread={unread} />
-          <main className="mx-auto w-full max-w-app flex-1 px-3 py-4 pb-24 md:px-6 md:py-6">
-            <div className="glass px-4 py-6 md:px-8 md:py-8">{children}</div>
+          <main className="mx-auto w-full max-w-app flex-1 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-10">
+            {children}
           </main>
           <AppFooter />
         </div>

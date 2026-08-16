@@ -5,7 +5,7 @@
 /* ── YAKOOHA OS base layer ──────────────────────────────────────────── */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
@@ -16,19 +16,19 @@ html {
 body {
   @apply text-ink;
   background:
-    radial-gradient(1200px 800px at 85% 110%, rgba(216, 27, 96, 0.55), transparent 60%),
-    radial-gradient(1000px 700px at -10% -20%, rgba(30, 30, 80, 0.9), transparent 60%),
-    linear-gradient(140deg, #171233 0%, #3b1d7a 38%, #7b2fa8 68%, #b12468 100%);
+    radial-gradient(900px 500px at 88% -10%, rgba(45, 42, 240, 0.06), transparent 60%),
+    radial-gradient(700px 420px at -5% 8%, rgba(229, 35, 27, 0.04), transparent 55%),
+    #f6f5f1;
   background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(87, 157, 255, 0.4);
-  color: #f7f8f9;
+  background: rgba(45, 42, 240, 0.16);
+  color: #0e0e10;
 }
 
 *:focus-visible {
-  outline: 2px solid #579dff;
+  outline: 2px solid #2d2af0;
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -100,15 +100,20 @@ body {
   animation: shimmer 900ms ease-in-out infinite alternate;
 }
 
-/* Frosted dark panel — the Trello-style surface everything sits on */
+/* Frosted glass widget (§12.7) — selective, never everything */
 .glass {
-  @apply rounded-lg border border-line bg-paper/80 backdrop-blur-xl;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 14px 40px -24px rgba(14, 14, 16, 0.28);
 }
 
 /* Thin scrollbars inside board columns */
 .board-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #48545e transparent;
+  scrollbar-color: #d6d5ce transparent;
 }
 .board-scroll::-webkit-scrollbar { width: 8px; }
-.board-scroll::-webkit-scrollbar-thumb { background: #48545e; border-radius: 8px; }
+.board-scroll::-webkit-scrollbar-thumb { background: #d6d5ce; border-radius: 8px; }

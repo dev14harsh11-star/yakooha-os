@@ -19,7 +19,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-paper/85 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl print:hidden"
+      className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-black/10 bg-white/80 p-1.5 shadow-[0_10px_30px_-10px_rgba(14,14,16,0.35)] backdrop-blur-xl print:hidden md:hidden"
     >
       {ITEMS.map((item) => {
         const active = pathname.startsWith(item.href);
