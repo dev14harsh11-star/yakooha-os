@@ -52,7 +52,7 @@ export function NewInvoiceButton({
       </Button>
       <Dialog open={open} onClose={close} title="New invoice">
         <form action={formAction} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="i-client">Client</Label>
               <Select
@@ -155,7 +155,7 @@ export function RecordPaymentButton({
           <p className="text-sm text-ink-2">
             Outstanding on this invoice: <span className="tabular font-semibold text-ink">{inr(invoice.outstanding)}</span>
           </p>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="p-amount">Amount received (₹)</Label>
               <Input

@@ -81,7 +81,7 @@ body {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none; /* leaves no transform → fixed children stay viewport-anchored */
   }
 }
 .fade-up {

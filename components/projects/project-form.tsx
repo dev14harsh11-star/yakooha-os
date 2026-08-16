@@ -39,8 +39,8 @@ export function ProjectCreateButton({
       </Button>
       <Dialog open={open} onClose={close} title="New project" wide>
         <form action={formAction} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-1.5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="pr-name">Name</Label>
               <Input id="pr-name" name="name" required placeholder="Website revamp · SEO retainer…" />
             </div>

@@ -95,7 +95,7 @@ export function TaskForm({
         <Label htmlFor="t-desc">Description</Label>
         <Textarea id="t-desc" name="description" placeholder="Context, links, acceptance criteria…" />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="t-assignee">Assignee</Label>
           <Select id="t-assignee" name="assigneeId" defaultValue={defaultAssigneeId} required>

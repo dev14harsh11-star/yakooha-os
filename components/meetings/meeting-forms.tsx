@@ -44,8 +44,8 @@ export function MeetingCreateButton({
       </Button>
       <Dialog open={open} onClose={close} title="Schedule meeting" wide>
         <form action={formAction} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-1.5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="me-title">Title</Label>
               <Input id="me-title" name="title" required placeholder="Weekly sync · Kickoff · Review…" />
             </div>
