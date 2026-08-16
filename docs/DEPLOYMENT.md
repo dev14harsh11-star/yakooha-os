@@ -2,6 +2,16 @@
 
 The stack is built for this pairing: serverless Postgres (Neon) + Vercel hosting + Vercel Cron.
 
+## Zero-local path (fastest)
+
+The repo ships a `vercel-build` script that Vercel picks up automatically:
+`prisma generate → prisma db push → prisma db seed → next build`.
+So importing the repo into Vercel with the env vars below **creates the tables and
+seeds the data during the first deployment** — no terminal needed. The seed is
+idempotent (it skips itself if users already exist), so later deploys don't duplicate data.
+Once the schema starts evolving, graduate to real migrations (`prisma migrate dev`
+locally once, commit `prisma/migrations/`, and swap `db push` for `migrate deploy`).
+
 ## 1 · Database (Neon)
 
 1. Create a project at neon.tech (region: **Singapore** is closest to India).
