@@ -53,13 +53,20 @@ locally once, commit `prisma/migrations/`, and swap `db push` for `migrate deplo
 `vercel.json` already declares:
 
 ```json
-{ "crons": [{ "path": "/api/cron/reminders", "schedule": "0 * * * *" }] }
+{ "crons": [{ "path": "/api/cron/reminders", "schedule": "30 3 * * *" }] }
 ```
 
-Vercel calls it hourly with `Authorization: Bearer $CRON_SECRET` (it injects the env value
-automatically). The route: fires due task reminders on their chosen channels, marks them sent,
-flips past-due invoices to `OVERDUE`, and notifies owners. **Hobby plan caveat:** cron may run
-once per day; Pro honours the hourly schedule. Manual trigger for testing:
+The schedule is UTC: `30 3 * * *` = **09:00 IST daily** — the most frequent cadence the
+Hobby plan allows. On Pro, change it back to hourly (`0 * * * *`) for tighter reminder
+timing. For free hourly pings without Pro, an external scheduler (e.g. a GitHub Actions
+scheduled workflow or cron-job.org) can call the same URL with the
+`Authorization: Bearer $CRON_SECRET` header.
+
+Vercel calls it on schedule with `Authorization: Bearer $CRON_SECRET` (it injects the env
+value automatically). The route: fires due task reminders on their chosen channels, marks
+them sent, flips past-due invoices to `OVERDUE`, and notifies owners. Note that with a daily
+sweep, a reminder set for e.g. 2 PM fires at the next 9 AM run — hourly (Pro or external
+pinger) tightens this. Manual trigger for testing:
 
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/cron/reminders
