@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import type { Prisma } from "@prisma/client";
@@ -54,6 +55,15 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
   return (
     <div className="space-y-6 fade-up">
       <div className="flex flex-wrap items-center gap-2">
+        <div className="mr-1 flex items-center gap-1 rounded-xl border border-black/[0.08] bg-white/70 p-1 backdrop-blur">
+          <Link
+            href="/board"
+            className="rounded-lg px-3 py-1 text-sm text-ink-2 transition hover:bg-black/[0.04] hover:text-ink"
+          >
+            Board
+          </Link>
+          <span className="rounded-lg bg-accent-soft px-3 py-1 text-sm font-medium text-accent">List</span>
+        </div>
         <FilterSearch placeholder="Search tasks…" />
         <FilterSelect param="status" allLabel="All statuses" options={TASK_STATUSES} className="w-36" />
         <FilterSelect param="priority" allLabel="All priorities" options={TASK_PRIORITIES} className="w-36" />

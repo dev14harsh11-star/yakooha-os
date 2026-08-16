@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeftClose, PanelLeftOpen, Search, LogOut, Settings } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, LogOut, Settings } from "lucide-react";
+import { NAV_ICONS, SearchIcon } from "./nav-icons";
 import { NAV, SEARCH_ITEM, SECONDARY_NAV } from "./nav";
 import { signOutAction } from "@/lib/actions/account";
 import { Avatar } from "@/components/ui/primitives";
@@ -36,48 +37,48 @@ export function Sidebar({
   }, [profileOpen]);
 
   const Item = ({
-    index,
+    href,
     label,
     active,
     badge,
   }: {
-    index?: string;
+    href: string;
     label: string;
     active: boolean;
     badge?: number;
-  }) => (
-    <span
-      className={cn(
-        "relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition",
-        collapsed && "justify-center px-0",
-        active ? "bg-accent-soft text-ink" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink",
-      )}
-    >
-      {active && (
-        <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" aria-hidden />
-      )}
-      {index && (
-        <span
-          className={cn(
-            "font-mono text-[11px]",
-            active ? "text-accent" : "text-ink-3 group-hover:text-ink-2",
-          )}
-        >
-          {index}
-        </span>
-      )}
-      {!collapsed && (
-        <span className={cn("flex flex-1 items-center justify-between", active && "font-medium")}>
-          {label}
-          {badge ? (
-            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] text-white">
-              {badge > 9 ? "9+" : badge}
-            </span>
-          ) : null}
-        </span>
-      )}
-    </span>
-  );
+  }) => {
+    const Icon = NAV_ICONS[href];
+    return (
+      <span
+        className={cn(
+          "relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
+          collapsed && "justify-center px-0",
+          active ? "bg-accent-soft text-ink" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink",
+        )}
+      >
+        {active && (
+          <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" aria-hidden />
+        )}
+        {Icon && (
+          <Icon
+            size={16}
+            strokeWidth={1.9}
+            className={cn("shrink-0", active ? "text-accent" : "text-ink-3 group-hover:text-ink-2")}
+          />
+        )}
+        {!collapsed && (
+          <span className={cn("flex flex-1 items-center justify-between", active && "font-medium")}>
+            {label}
+            {badge ? (
+              <span className="rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
+                {badge > 9 ? "9+" : badge}
+              </span>
+            ) : null}
+          </span>
+        )}
+      </span>
+    );
+  };
 
   return (
     <aside
@@ -108,7 +109,7 @@ export function Sidebar({
         {NAV.slice(0, 8).map((item) => (
           <Link key={item.href} href={item.href} title={item.label} className="group block py-0.5">
             <Item
-              index={item.index}
+              href={item.href}
               label={item.label}
               active={pathname.startsWith(item.href)}
               badge={item.href === "/notifications" ? unread : undefined}
@@ -124,17 +125,15 @@ export function Sidebar({
         >
           <span
             className={cn(
-              "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-ink-2 transition hover:bg-black/[0.04] hover:text-ink",
+              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-2 transition hover:bg-black/[0.04] hover:text-ink",
               collapsed && "justify-center px-0",
             )}
           >
-            <span className="font-mono text-[11px] text-ink-3 group-hover:text-ink-2">
-              {SEARCH_ITEM.index}
-            </span>
+            <SearchIcon size={16} strokeWidth={1.9} className="shrink-0 text-ink-3 group-hover:text-ink-2" />
             {!collapsed && (
               <span className="flex flex-1 items-center justify-between">
                 {SEARCH_ITEM.label}
-                <Search size={13} className="text-ink-3" />
+                <span className="rounded-md border border-line px-1.5 font-mono text-[10px] text-ink-3">⌘K</span>
               </span>
             )}
           </span>
@@ -142,17 +141,16 @@ export function Sidebar({
 
         {NAV.slice(8).map((item) => (
           <Link key={item.href} href={item.href} title={item.label} className="group block py-0.5">
-            <Item index={item.index} label={item.label} active={pathname.startsWith(item.href)} />
+            <Item href={item.href} label={item.label} active={pathname.startsWith(item.href)} />
           </Link>
         ))}
 
         {!collapsed && <p className="eyebrow px-3 pb-1 pt-5">Workspace</p>}
-        {!collapsed &&
-          SECONDARY_NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="group block py-0.5">
-              <Item label={item.label} active={pathname.startsWith(item.href)} />
-            </Link>
-          ))}
+        {SECONDARY_NAV.map((item) => (
+          <Link key={item.href} href={item.href} title={item.label} className="group block py-0.5">
+            <Item href={item.href} label={item.label} active={pathname.startsWith(item.href)} />
+          </Link>
+        ))}
       </nav>
 
       {/* §12.16 — user profile anchored at the bottom */}

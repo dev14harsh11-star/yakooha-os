@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Menu, Plus, Search, X } from "lucide-react";
 import { NAV, SECONDARY_NAV } from "./nav";
+import { NAV_ICONS } from "./nav-icons";
 import { signOutAction } from "@/lib/actions/account";
 import { Avatar, Kbd } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -46,7 +47,10 @@ export function Topbar({
     { label: "New invoice", href: "/finance?new=1" },
   ];
 
-  const current = NAV.find((n) => pathname.startsWith(n.href));
+  const current =
+    NAV.find((n) => pathname.startsWith(n.href)) ??
+    SECONDARY_NAV.find((n) => pathname.startsWith(n.href));
+  const CurrentIcon = current ? NAV_ICONS[current.href] : undefined;
 
   return (
     <>
@@ -60,8 +64,8 @@ export function Topbar({
             <Menu size={18} />
           </button>
 
-          <div className="hidden items-baseline gap-3 md:flex">
-            <span className="font-mono text-[11px] text-accent">{current?.index ?? "—"}</span>
+          <div className="hidden items-center gap-2 md:flex">
+            {CurrentIcon && <CurrentIcon size={15} strokeWidth={2} className="text-accent" />}
             <span className="text-sm font-medium">{current?.label ?? "YAKOOHA"}</span>
           </div>
           <span className="text-sm font-semibold tracking-[0.25em] md:hidden">YAKOOHA</span>
@@ -176,9 +180,14 @@ export function Topbar({
                     active ? "text-ink" : "text-ink-2",
                   )}
                 >
-                  <span className={cn("font-mono text-xs", active ? "text-accent" : "text-ink-3")}>
-                    {item.index}
-                  </span>
+                  {(() => {
+                    const Icon = NAV_ICONS[item.href];
+                    return Icon ? (
+                      <Icon size={17} className={active ? "text-accent" : "text-ink-3"} />
+                    ) : (
+                      <span className="w-4" />
+                    );
+                  })()}
                   <span className={cn(active && "font-medium")}>{item.label}</span>
                 </Link>
               );
@@ -190,7 +199,10 @@ export function Topbar({
                 href={item.href}
                 className="flex items-center gap-4 border-b hairline py-3.5 text-base text-ink-2"
               >
-                <span className="w-4" />
+                {(() => {
+                  const Icon = NAV_ICONS[item.href];
+                  return Icon ? <Icon size={17} className="text-ink-3" /> : <span className="w-4" />;
+                })()}
                 <span>{item.label}</span>
               </Link>
             ))}
